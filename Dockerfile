@@ -2,12 +2,12 @@ FROM ubuntu:24.04
 
 # Bump here. Orca: version + sha256 of orca-linux.AppImage (sha256sum the release asset).
 # upgrade: github stablyai/orca
-ARG ORCA_VERSION=1.4.282
-ARG ORCA_SHA256=fa7ce912f6da0e2bc091e5eef7269914de2c093345586b70079b0dbabbf388d0
+ARG ORCA_VERSION=1.4.287
+ARG ORCA_SHA256=21a7466b7e7de707c9c758c5448623d5c015fd2b87e01ea99106dfacaa04cbf9
 # upgrade: npm @anthropic-ai/claude-code
-ARG CLAUDE_CODE_VERSION=2.1.332
+ARG CLAUDE_CODE_VERSION=2.1.334
 # upgrade: npm @openai/codex
-ARG CODEX_VERSION=0.172.0
+ARG CODEX_VERSION=0.173.0
 # (gh api repos/anomalyco/opencode/releases/tags/vX.Y.Z -q '.assets[]|select(.name=="opencode-linux-x64.tar.gz").digest')
 # upgrade: github anomalyco/opencode
 ARG OPENCODE_VERSION=1.19.6
