@@ -92,6 +92,10 @@ cd "$H/projects"
 # check a remote pid). A Railway volume attaches to one container, so the lock is stale here.
 # Once per boot only: on a restart inside this container Orca checks the pid itself.
 rm -f "$H/.config/orca/orcad.lock"
+# Same for the terminal daemon's pid files and sockets. After an update that changes the daemon's
+# version, Orca takes the old ones for a second daemon it can't reach, and every terminal opened
+# before the redeploy says "couldn't safely reconnect". Their scrollback is in terminal-history.
+rm -f "$H/.config/orca/daemon"/*.pid "$H/.config/orca/daemon"/*.sock
 # Orca prints its pairing offer (a credential) as one JSON line at startup: keep it out of
 # the logs and hand it to the pairing page. The page restarts Orca through this loop.
 while :; do
