@@ -6,7 +6,10 @@ set -e
 # before anyone pairs, and Railway counts each kill as a failed deploy. On a
 # service under ~1 GB serve a page saying what's needed instead of starting Orca.
 mem=$(cat /sys/fs/cgroup/memory.max 2>/dev/null || cat /sys/fs/cgroup/memory/memory.limit_in_bytes 2>/dev/null || echo max)
-if [ "$mem" != max ] && [ "$mem" -lt $((900 * 1024 * 1024)) ] 2>/dev/null; then
+# Some Railway machines are VMs with no cgroup limit, and show about half the limit as MemTotal.
+total=$(($(awk '/^MemTotal:/ {print $2}' /proc/meminfo) * 1024))
+if ! [ "$mem" -gt 0 ] 2>/dev/null || [ "$mem" -gt "$total" ]; then mem=$((total * 2)); fi
+if [ "$mem" -lt $((900 * 1024 * 1024)) ]; then
   mkdir -p /run/gate
   cat > /run/gate/index.html <<HTML
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">

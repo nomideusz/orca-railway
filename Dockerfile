@@ -2,12 +2,12 @@ FROM ubuntu:24.04
 
 # Bump here. Orca: version + sha256 of orca-linux.AppImage (sha256sum the release asset).
 # upgrade: github stablyai/orca
-ARG ORCA_VERSION=1.4.311
-ARG ORCA_SHA256=2d9807218dd7d0b3815bf72c8fdfe0a4820ddf0c73320f0b972e406e1f2089dc
+ARG ORCA_VERSION=1.4.323
+ARG ORCA_SHA256=2ad03fb0137920cd1c182d7a37035809e7b8b12c13ff42b5d672f2f39d3f9563
 # upgrade: npm @anthropic-ai/claude-code
-ARG CLAUDE_CODE_VERSION=2.1.351
+ARG CLAUDE_CODE_VERSION=2.1.358
 # upgrade: npm @openai/codex
-ARG CODEX_VERSION=0.177.4
+ARG CODEX_VERSION=0.180.0
 # (gh api repos/anomalyco/opencode/releases/tags/vX.Y.Z -q '.assets[]|select(.name=="opencode-linux-x64.tar.gz").digest')
 # upgrade: github anomalyco/opencode
 ARG OPENCODE_VERSION=1.19.6
@@ -55,7 +55,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
   && chown -R orca:orca /opt/npm \
   && echo 'orca ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/orca && chmod 440 /etc/sudoers.d/orca \
   && echo 'export PATH="$HOME/.local/bin:/opt/npm/bin:/opt/orca/resources/bin:$PATH"' > /etc/profile.d/local-bin.sh \
-  && apt-get clean && rm -rf /var/lib/apt/lists/*
+  # The version checks above leave root-owned folders in /tmp (opencode's among them) that the
+  # agents can't write to. Same RUN: Railway brings back files a later layer deletes.
+  && apt-get clean && rm -rf /var/lib/apt/lists/* /tmp/* /tmp/.[!.]*
 
 COPY railway-pair.mjs /opt/railway-pair.mjs
 COPY entrypoint.sh /entrypoint.sh
